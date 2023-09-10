@@ -10,6 +10,7 @@ class ApiService {
 
   ApiService({required this.baseUrl});
 
+  // Details //
   Future<Appointment> getAppointmentDetails(String token, int appointmentId) async {
     final response = await http.get(
       Uri.parse('$apiUrl/$appointmentId/'), // Replace with your API endpoint
@@ -27,7 +28,9 @@ class ApiService {
       throw Exception('Failed to load appointment details');
     }
   }
+  // /Details //
 
+  // List //
   Future<List<Appointment>> getAppointments() async {
     final token = await getAuthToken(); // Retrieve the token from storage
     final headers = getHeadersWithToken(token!);
@@ -45,6 +48,31 @@ class ApiService {
       throw Exception('Failed to load appointments');
     }
   }
+  // /List //
+
+  // Create //
+  Future<Appointment?> createAppointment(String token, Appointment appointment) async {
+    final token = await getAuthToken(); // Retrieve the token from storage
+    final headers = getHeadersWithToken(token!);
+
+    final response = await http.post(
+      Uri.parse('$apiUrl/'),
+      headers: headers,
+      body: jsonEncode(appointment.toJson()), // Convert the Appointment object to JSON
+    );
+
+    if (response.statusCode == 201) {
+      // If the request is successful (status code 201), parse the response JSON
+      final Map<String, dynamic> responseData = jsonDecode(response.body);
+      return Appointment.fromJson(responseData);
+    } else {
+      // If the request is not successful, print the error and return null
+      print('Failed to create appointment. Status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
+      return null;
+    }
+  }
+  // /Create //
 
   Map<String, String> getHeadersWithToken(String token) {
     return {

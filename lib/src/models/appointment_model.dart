@@ -3,18 +3,18 @@ class Appointment {
   final String name;
   final int phone;
   final String date;
-  final String time_choice;
-  final String dent_choice;
-  final String service_choice;
+  final String timeChoice;
+  final String dentChoice;
+  final String serviceChoice;
 
   Appointment({
     required this.id,
     required this.name,
     required this.phone,
     required this.date,
-    required this.time_choice,
-    required this.dent_choice,
-    required this.service_choice,
+    required this.timeChoice,
+    required this.dentChoice,
+    required this.serviceChoice,
   });
 
   factory Appointment.fromJson(Map<String, dynamic> json) {
@@ -23,9 +23,21 @@ class Appointment {
       name: json['name'],
       phone: json['phone'],
       date: json['date'],
-      time_choice: json['time_choice'],
-      dent_choice: json['dent_choice'],
-      service_choice: json['service_choice'],
+      timeChoice: json['time_choice'],
+      dentChoice: json['dent_choice'],
+      serviceChoice: json['service_choice'],
     );
+  }
+
+  // Define a method to convert an Appointment object to JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'phone': phone,
+      'date': date,
+      'timeChoice': timeChoice,
+      'dentChoice': dentChoice,
+      'serviceChoice': serviceChoice,
+    };
   }
 }

@@ -6,7 +6,7 @@ class AppointmentDetailsPage extends StatelessWidget {
   final String token;
   final int appointmentId ; // ID of the appointment to display
 
-  AppointmentDetailsPage({super.key, required this.token, required this.appointmentId});
+  const AppointmentDetailsPage({super.key, required this.token, required this.appointmentId});
 
 
   Future<Appointment> fetchAppointmentDetails(String token, int appointmentId) async {
@@ -19,12 +19,12 @@ class AppointmentDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Appointment Details'),
+        title: const Text('Appointment Details'),
       ),
       body: Center(
         child: Container(
           width: MediaQuery.of(context).size.width * 0.5,
-          padding: EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(16.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16.0),
             color: Colors.white, // Customize the card background color
@@ -43,8 +43,6 @@ class AppointmentDetailsPage extends StatelessWidget {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(child: CircularProgressIndicator());
               } else if (snapshot.hasError) {
-                print('Error: ${snapshot.error}');
-                print('Stack Trace: ${snapshot.stackTrace}');
                 return Center(child: Text('Error: ${snapshot.error}'));
               } else {
                 final appointment = snapshot.data;
@@ -64,12 +62,12 @@ class AppointmentDetailsPage extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 16.0),
-                    Text('Name: ${appointment?.name ?? "N/A"}'),
-                    Text('Phone: ${appointment?.phone ?? "N/A"}'),
-                    Text('Date: ${appointment?.date ?? "N/A"}'),
-                    Text('Time Choice: ${appointment?.time_choice ?? "N/A"}'),
-                    Text('Dent Choice: ${appointment?.dent_choice ?? "N/A"}'),
-                    Text('Service Choice: ${appointment?.service_choice ?? "N/A"}'),
+                    Text('Name: ${appointment.name}'),
+                    Text('Phone: ${appointment.phone}'),
+                    Text('Date: ${appointment.date}'),
+                    Text('Time Choice: ${appointment.timeChoice}'),
+                    Text('Dent Choice: ${appointment.dentChoice}'),
+                    Text('Service Choice: ${appointment.serviceChoice}'),
                   ],
                 );
               }
