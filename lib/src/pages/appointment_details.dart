@@ -1,10 +1,12 @@
-import 'package:appointment/src/pages/update_appointment.dart';
+import 'package:appointment/src/pages/appointment_update.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../api/api_service.dart';
 import '../models/appointment_model.dart';
-import 'list.dart';
+import 'appointment_list.dart';
 
 class AppointmentDetailsPage extends StatelessWidget {
+  final Uri _url = Uri.parse('https://www.gemhs.net');
   final String token;
   final int appointmentId ; // ID of the appointment to display
 
@@ -59,11 +61,13 @@ class AppointmentDetailsPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Appointment Details',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
+                        Center(
+                          child: Text(
+                            'Appointment Details',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         SizedBox(height: 16.0),
@@ -84,6 +88,18 @@ class AppointmentDetailsPage extends StatelessWidget {
                           child: Row(
                             children: [
                               ElevatedButton(
+                                style: ButtonStyle(
+                                  padding: MaterialStatePropertyAll(EdgeInsets.only(left: 3.0, right: 8.0, top: 5.0, bottom: 5.0)),
+                                  backgroundColor: MaterialStateProperty.resolveWith<Color?>((states) {
+                                    if (states.contains(MaterialState.pressed)) {
+                                      // Color when the button is pressed
+                                      return Colors.red;
+                                    } else {
+                                      // Default color
+                                      return Colors.blue; // You can change this to your desired default color
+                                    }
+                                  }),
+                                ),
                                 onPressed: () {
                                   Navigator.push(
                                     context,
@@ -95,14 +111,38 @@ class AppointmentDetailsPage extends StatelessWidget {
                                     ),
                                   );
                                 },
-                                child: Icon(Icons.update),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.edit),
+                                    SizedBox(width: 1.0,),
+                                    Text('Edit'),
+                                  ],
+                                ),
                               ),
                               SizedBox(width: MediaQuery.of(context).size.width*0.02,),
                               ElevatedButton(
+                                style: ButtonStyle(
+                                  padding: MaterialStatePropertyAll(EdgeInsets.only(left: 3.0, right: 8.0, top: 5.0, bottom: 5.0)),
+                                  backgroundColor: MaterialStateProperty.resolveWith<Color?>((states) {
+                                    if (states.contains(MaterialState.pressed)) {
+                                      // Color when the button is pressed
+                                      return Colors.red;
+                                    } else {
+                                      // Default color
+                                      return Colors.blue; // You can change this to your desired default color
+                                    }
+                                  }),
+                                ),
                                 onPressed: () {
                                   _showDeleteConfirmationDialog(context); // Show the confirmation dialog
                                 },
-                                child: Icon(Icons.delete),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.delete),
+                                    SizedBox(width: 1.0,),
+                                    Text('Delete'),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -140,7 +180,7 @@ class AppointmentDetailsPage extends StatelessWidget {
                     ),
                     TextButton(
                       onPressed: () {
-
+                        _launchUrl();
                       },
                       child: Text(
                         'GEMHS',
@@ -218,7 +258,7 @@ class AppointmentDetailsPage extends StatelessWidget {
                 if (deleted) {
                   // Deletion was successful
                   Navigator.of(context).pop(); // Close the dialog
-                  // Navigator.of(context).pop(); // Close the details page
+                  Navigator.of(context).pop(); // Close the details page
 
                   // Navigate to the list of appointments
                   Navigator.of(context).pushReplacement(MaterialPageRoute(
@@ -243,5 +283,9 @@ class AppointmentDetailsPage extends StatelessWidget {
     );
   }
 
-
+  Future<void> _launchUrl() async {
+    if (!await launchUrl(_url)) {
+      throw Exception('Could not launch $_url');
+    }
+  }
 }

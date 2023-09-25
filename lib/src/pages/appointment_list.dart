@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import '../api/api_service.dart';
 import '../models/appointment_model.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'create_appointment.dart';
+import 'appointment_create.dart';
 import 'login.dart';
 
 class AppointmentApp extends StatelessWidget {
@@ -25,19 +25,54 @@ class AppointmentApp extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('Appointments'),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.logout),
-            onPressed: () async {
-              // Clear the authentication token and navigate to the login page
-              await clearAuthToken();
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => LoginPage()),
-              );
-            },
-          ),
-        ],
+        // actions: [
+        //   IconButton(
+        //     icon: Icon(Icons.logout),
+        //     onPressed: () async {
+        //       // Clear the authentication token and navigate to the login page
+        //       await clearAuthToken();
+        //       Navigator.pushReplacement(
+        //         context,
+        //         MaterialPageRoute(builder: (context) => LoginPage()),
+        //       );
+        //     },
+        //   ),
+        // ],
+      ),
+      drawer: Drawer(
+        child: ListView(
+          children: [
+            DrawerHeader(
+              child: Image.asset('assets/images/logo.png')
+            ),
+            ListTile(
+              leading: Icon(Icons.supervisor_account_outlined),
+              title: Text('Profile'),
+              onTap: () {
+
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.settings),
+              title: Text('Settings'),
+              onTap: () {
+
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.logout),
+              title: Text('Logout'),
+              onTap: () async {
+                // Clear the authentication token and navigate to the login page
+                await clearAuthToken();
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => LoginPage()),
+                );
+              },
+            ),
+          ],
+        ),
       ),
       body: Stack(
         children: [
@@ -266,10 +301,9 @@ class AppointmentApp extends StatelessWidget {
   };
 
   Future<void> _launchUrl() async {
-    if (!await canLaunch(_url.toString())) {
+    if (!await launchUrl(_url)) {
       throw Exception('Could not launch $_url');
     }
-    await launch(_url.toString());
   }
 
   String formatDate(String dateStr) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/appointment_model.dart';
 import '../api/api_service.dart';
 import 'login.dart';
@@ -17,6 +18,7 @@ class UpdateAppointmentPage extends StatefulWidget {
 }
 
 class _UpdateAppointmentPageState extends State<UpdateAppointmentPage> {
+  final Uri _url = Uri.parse('https://www.gemhs.net');
   final ApiService apiService =
   ApiService(baseUrl: 'http://170.187.159.133/appointments');
   final _formKey = GlobalKey<FormState>();
@@ -49,7 +51,7 @@ class _UpdateAppointmentPageState extends State<UpdateAppointmentPage> {
         child: Card(
           elevation: 4, // Adjust the card elevation as needed
           child: Padding(
-            padding: const EdgeInsets.all(10.0),
+            padding: const EdgeInsets.only(right: 20.0, left: 10.0, top: 10.0, bottom: 1.0),
             child: Form(
               key: _formKey,
               child: SingleChildScrollView(
@@ -165,9 +167,12 @@ class _UpdateAppointmentPageState extends State<UpdateAppointmentPage> {
                       decoration: InputDecoration(labelText: 'Service Choice'),
                     ),
                     SizedBox(height: 16.0),
-                    ElevatedButton(
-                      onPressed: _updateAppointment,
-                      child: Text("Update"),
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: ElevatedButton(
+                        onPressed: _updateAppointment,
+                        child: Text("Update"),
+                      ),
                     ),
                   ],
                 ),
@@ -176,6 +181,46 @@ class _UpdateAppointmentPageState extends State<UpdateAppointmentPage> {
           ),
         ),
       ),
+      persistentFooterButtons: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Container(
+                color: Colors.blue, // Footer background color
+                padding: EdgeInsets.all(20.0),
+                child: Column(
+                  children: [
+                    Text(
+                      '\u00a9 2023 GEMHSMED. All rights reserved.',
+                      style: TextStyle(
+                        color: Colors.white, // Text color
+                      ),
+                    ),
+                    Text(
+                      'Developed by',
+                      style: TextStyle(
+                        color: Colors.white, // Text color
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        _launchUrl();
+                      },
+                      child: Text(
+                        'GEMHS',
+                        style: TextStyle(
+                          color: Colors.white, // Text color
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -261,5 +306,13 @@ class _UpdateAppointmentPageState extends State<UpdateAppointmentPage> {
   // To restrict days seen on calender //
   bool selectableDayPredicate(DateTime date) {
     return date.weekday != DateTime.sunday;
+  }
+
+
+  // To launch URL //
+  Future<void> _launchUrl() async {
+    if (!await launchUrl(_url)) {
+      throw Exception('Could not launch $_url');
+    }
   }
 }

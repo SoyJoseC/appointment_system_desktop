@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../api/api_service.dart';
 import '../models/appointment_model.dart';
 import 'package:intl/intl.dart';
@@ -16,6 +17,7 @@ class NewAppointmentPage extends StatefulWidget {
 class _NewAppointmentPageState extends State<NewAppointmentPage> {
   final ApiService apiService = ApiService(baseUrl: 'http://170.187.159.133/appointments/');
   final _formKey = GlobalKey<FormState>();
+  final Uri _url = Uri.parse('https://www.gemhs.net');
 
   int? createdAppointmentId;
 
@@ -39,7 +41,7 @@ class _NewAppointmentPageState extends State<NewAppointmentPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Create Appointment'),
+        title: Text('New Appointment'),
         actions: [
           IconButton(
             icon: Icon(Icons.logout),
@@ -54,18 +56,28 @@ class _NewAppointmentPageState extends State<NewAppointmentPage> {
           ),
         ],
       ),
-      body: Center(
+      body: Padding(
+        padding: const EdgeInsets.all(12.0),
         child: Card(
           elevation: 4, // Adjust the card elevation as needed
-          margin: EdgeInsets.all(16.0),
           child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SingleChildScrollView(
-              child: Form(
+            padding: const EdgeInsets.all(12.0),
+            child: Form(
+              child: SingleChildScrollView(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    Center(
+                      child: Text(
+                        'New Appointment',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16.0),
                     TextFormField(
                       controller: _nameController,
                       decoration: InputDecoration(labelText: 'Name'),
@@ -213,7 +225,7 @@ class _NewAppointmentPageState extends State<NewAppointmentPage> {
                     ),
                     TextButton(
                       onPressed: () {
-
+                        _launchUrl();
                       },
                       child: Text(
                         'GEMHS',
@@ -297,6 +309,13 @@ class _NewAppointmentPageState extends State<NewAppointmentPage> {
           content: Text('Failed to save appointment'),
         ));
       }
+    }
+  }
+
+
+  Future<void> _launchUrl() async {
+    if (!await launchUrl(_url)) {
+      throw Exception('Could not launch $_url');
     }
   }
 

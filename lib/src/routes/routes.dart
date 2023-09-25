@@ -1,9 +1,9 @@
 import 'package:appointment/src/pages/appointment_details.dart';
 import 'package:appointment/src/pages/login.dart';
 import 'package:flutter/material.dart';
-import '../pages/create_appointment.dart';
-import '../pages/list.dart';
-import '../pages/update_appointment.dart';
+import '../pages/appointment_create.dart';
+import '../pages/appointment_list.dart';
+import '../pages/appointment_update.dart';
 
 Map<String, WidgetBuilder> getApplicationRoutes(){
   return <String, WidgetBuilder>{
