@@ -35,9 +35,9 @@ class Appointment {
       'name': name,
       'phone': phone,
       'date': date,
-      'timeChoice': timeChoice,
-      'dentChoice': dentChoice,
-      'serviceChoice': serviceChoice,
+      'time_choice': timeChoice,
+      'dent_choice': dentChoice,
+      'service_choice': serviceChoice,
     };
   }
 }

@@ -14,18 +14,26 @@ class NewAppointmentPage extends StatefulWidget {
 }
 
 class _NewAppointmentPageState extends State<NewAppointmentPage> {
-  final ApiService apiService = ApiService(baseUrl: 'http://192.168.0.4:8000/appointments/');
+  final ApiService apiService = ApiService(baseUrl: 'http://170.187.159.133/appointments/');
   final _formKey = GlobalKey<FormState>();
-  DateTime _selectedDate = DateTime.now(); // Initialize with the current date
 
   int? createdAppointmentId;
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _dateController = TextEditingController();
-  String _timeChoice = '0'; // Default value, change as needed
-  String _dentChoice = 'NONE'; // Default value, change as needed
-  String _serviceChoice = 'chk_up'; // Default value, change as needed
+  String _timeChoice = ''; // Remove the default value
+  String _dentChoice = ''; // Remove the default value
+  String _serviceChoice = ''; // Remove the default value
+
+  @override
+  void initState() {
+    super.initState();
+    // Set default values for the dropdowns when the widget is created
+    _timeChoice = '0';
+    _dentChoice = 'NONE';
+    _serviceChoice = 'chk_up';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,121 +54,190 @@ class _NewAppointmentPageState extends State<NewAppointmentPage> {
           ),
         ],
       ),
-      body: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              TextFormField(
-                controller: _nameController,
-                decoration: InputDecoration(labelText: 'Name'),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a name';
-                  }
-                  return null;
-                },
-              ),
-              TextFormField(
-                controller: _phoneController,
-                decoration: InputDecoration(labelText: 'Phone'),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a phone number';
-                  }
-                  return null;
-                },
-              ),
-
-
-              // Date Picker
-              GestureDetector(
-                onTap: () {
-                  _selectDate(context);
-                },
-                child: AbsorbPointer(
-                  child: TextFormField(
-                    controller: _dateController,
-                    decoration: InputDecoration(labelText: 'Date'),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter a date';
-                      }
-                      return null;
-                    },
-                  ),
+      body: Center(
+        child: Card(
+          elevation: 4, // Adjust the card elevation as needed
+          margin: EdgeInsets.all(16.0),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: SingleChildScrollView(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: InputDecoration(labelText: 'Name'),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter a name';
+                        }
+                        return null;
+                      },
+                    ),
+                    SizedBox(height: 16.0), // Add spacing between fields
+                    TextFormField(
+                      controller: _phoneController,
+                      decoration: InputDecoration(labelText: 'Phone'),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter a phone number';
+                        }
+                        return null;
+                      },
+                    ),
+                    SizedBox(height: 16.0), // Add spacing between fields
+                    InkWell(
+                      onTap: () {
+                        _selectDate(context);
+                      },
+                      child: AbsorbPointer(
+                        child: TextFormField(
+                          controller: _dateController,
+                          decoration: InputDecoration(labelText: 'Date'),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter a date';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16.0), // Add spacing between fields
+                    DropdownButtonFormField(
+                      value: _timeChoice,
+                      onChanged: (newValue) {
+                        setState(() {
+                          _timeChoice = newValue.toString();
+                        });
+                      },
+                      items: [
+                        DropdownMenuItem(value: '0', child: Text('8:00 AM')),
+                        DropdownMenuItem(value: '1', child: Text('8:30 AM')),
+                        DropdownMenuItem(value: '2', child: Text('9:00 AM')),
+                        DropdownMenuItem(value: '3', child: Text('9:30 AM')),
+                        DropdownMenuItem(value: '4', child: Text('10:00 AM')),
+                        DropdownMenuItem(value: '5', child: Text('10:30 AM')),
+                        DropdownMenuItem(value: '6', child: Text('11:00 AM')),
+                        DropdownMenuItem(value: '7', child: Text('11:30 AM')),
+                        DropdownMenuItem(value: '8', child: Text('12:00 PM')),
+                        DropdownMenuItem(value: '9', child: Text('12:30 PM')),
+                        DropdownMenuItem(value: '10', child: Text('1:00 PM')),
+                        DropdownMenuItem(value: '11', child: Text('1:30 PM')),
+                        DropdownMenuItem(value: '12', child: Text('2:00 PM')),
+                        DropdownMenuItem(value: '13', child: Text('2:30 PM')),
+                        DropdownMenuItem(value: '14', child: Text('3:00 PM')),
+                        DropdownMenuItem(value: '15', child: Text('3:30 PM')),
+                        DropdownMenuItem(value: '16', child: Text('4:00 PM')),
+                      ],
+                      decoration: InputDecoration(labelText: 'Time Choice'),
+                    ),
+                    SizedBox(height: 16.0), // Add spacing between fields
+                    DropdownButtonFormField(
+                      value: _dentChoice,
+                      onChanged: (newValue) {
+                        setState(() {
+                          _dentChoice = newValue.toString();
+                        });
+                      },
+                      items: [
+                        DropdownMenuItem(value: 'ROSE', child: Text('Dr. Rose')),
+                        DropdownMenuItem(value: 'NONE', child: Text('No Preference')),
+                        DropdownMenuItem(value: 'ANDREW', child: Text('Andrew Williams')),
+                      ],
+                      decoration: InputDecoration(labelText: 'Dentist Choice'),
+                    ),
+                    SizedBox(height: 16.0), // Add spacing between fields
+                    DropdownButtonFormField(
+                      value: _serviceChoice,
+                      onChanged: (newValue) {
+                        setState(() {
+                          _serviceChoice = newValue.toString();
+                        });
+                      },
+                      items: [
+                        DropdownMenuItem(value: 'chk_up', child: Text('Check Up')),
+                        DropdownMenuItem(value: 'fill', child: Text('Filling')),
+                        DropdownMenuItem(value: 'ext', child: Text('Extraction')),
+                        DropdownMenuItem(value: 'clean', child: Text('Cleaning')),
+                        DropdownMenuItem(value: 'rct', child: Text('Root Canal Therapy')),
+                        DropdownMenuItem(value: 'oth', child: Text('Other')),
+                      ],
+                      decoration: InputDecoration(labelText: 'Service Choice'),
+                    ),
+                    SizedBox(height: 16.0), // Add spacing between fields
+                    ElevatedButton(
+                      onPressed: _saveAppointment,
+                      child: Text("Save"),
+                    ),
+                    if (createdAppointmentId != null)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8.0),
+                        child: Text(
+                          'Appointment created with ID: $createdAppointmentId',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-
-
-              DropdownButtonFormField(
-                value: _timeChoice,
-                onChanged: (newValue) {
-                  setState(() {
-                    _timeChoice = newValue.toString();
-                  });
-                },
-                items: List.generate(
-                  17,
-                      (index) => DropdownMenuItem(
-                    value: index.toString(),
-                    child: Text(convertTimeChoiceToAMPM(index.toString())),
-                  ),
-                ),
-                decoration: InputDecoration(labelText: 'Time Choice'),
-              ),
-              DropdownButtonFormField(
-                value: _dentChoice,
-                onChanged: (newValue) {
-                  setState(() {
-                    _dentChoice = newValue.toString();
-                  });
-                },
-                items: [
-                  DropdownMenuItem(value: 'ROSE', child: Text('Dr. Rose')),
-                  DropdownMenuItem(value: 'NONE', child: Text('No Preference')),
-                  DropdownMenuItem(value: 'KING', child: Text('Dr. Rochelle King')),
-                  DropdownMenuItem(value: 'ANDREW', child: Text('Andrew Williams')),
-                ],
-                decoration: InputDecoration(labelText: 'Dent Choice'),
-              ),
-              DropdownButtonFormField(
-                value: _serviceChoice,
-                onChanged: (newValue) {
-                  setState(() {
-                    _serviceChoice = newValue.toString();
-                  });
-                },
-                items: [
-                  DropdownMenuItem(value: 'chk_up', child: Text('Check Up')),
-                  DropdownMenuItem(value: 'fill', child: Text('Filling')),
-                  DropdownMenuItem(value: 'ext', child: Text('Extraction')),
-                  DropdownMenuItem(value: 'clean', child: Text('Cleaning')),
-                  DropdownMenuItem(value: 'rct', child: Text('Root Canal Therapy')),
-                  DropdownMenuItem(value: 'oth', child: Text('Other')),
-                ],
-                decoration: InputDecoration(labelText: 'Service Choice'),
-              ),
-              ElevatedButton(
-                onPressed: _saveAppointment,
-                child: Text('Save Appointment'),
-              ),
-              if (createdAppointmentId != null)
-                Text('Appointment created with ID: $createdAppointmentId'),
-            ],
+            ),
           ),
         ),
       ),
+      persistentFooterButtons: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Container(
+                color: Colors.blue, // Footer background color
+                padding: EdgeInsets.all(20.0),
+                child: Column(
+                  children: [
+                    Text(
+                      '\u00a9 2023 GEMHSMED. All rights reserved.',
+                      style: TextStyle(
+                        color: Colors.white, // Text color
+                      ),
+                    ),
+                    Text(
+                      'Developed by',
+                      style: TextStyle(
+                        color: Colors.white, // Text color
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+
+                      },
+                      child: Text(
+                        'GEMHS',
+                        style: TextStyle(
+                          color: Colors.white, // Text color
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   // Function to open the date picker dialog
   Future<void> _selectDate(BuildContext context) async {
     final DateTime currentDate = DateTime.now();
-    DateTime selectedDate = currentDate.add(Duration(days: 1)); // Initialize with one day after the current date
 
-    // Find the first selectable date
+    // Find the first selectable date starting from the current day
+    DateTime selectedDate = currentDate;
     while (!selectableDayPredicate(selectedDate)) {
       selectedDate = selectedDate.add(Duration(days: 1));
     }
@@ -176,50 +253,26 @@ class _NewAppointmentPageState extends State<NewAppointmentPage> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
-        _selectedDate = selectedDate;
         _dateController.text = DateFormat('yyyy-MM-dd').format(selectedDate);
       });
     }
   }
 
+
   bool selectableDayPredicate(DateTime date) {
     // Return true to allow selection of the date, false to block it
-    final DateTime currentDate = DateTime.now();
-    return date.weekday != DateTime.sunday && !date.isBefore(currentDate.add(Duration(days: 1)));
+    return date.weekday != DateTime.sunday;
   }
 
-
-  String convertTimeChoiceToAMPM(String timeChoice) {
-    int timeChoiceInt = int.tryParse(timeChoice) ??
-        -1; // Convert to int or default to -1 if parsing fails
-
-    if (timeChoiceInt >= 0 && timeChoiceInt <= 7) {
-      int hour = 8 + (timeChoiceInt ~/ 2); // Calculate hour for AM
-      int minute =
-          (timeChoiceInt % 2) * 30; // Calculate minute based on even or odd
-
-      if (hour == 12) {
-        return '12:00 PM'; // Special case for 12:00 PM
-      } else {
-        return '$hour:${minute.toString().padLeft(2, '0')} AM';
-      }
-    } else if (timeChoiceInt >= 8 && timeChoiceInt <= 16) {
-      int hour = (timeChoiceInt - 8) ~/ 2; // Calculate hour for PM
-      int minute =
-          (timeChoiceInt % 2) * 30; // Calculate minute based on even or odd
-
-      if (hour == 0) {
-        return '12:00 PM'; // Special case for 12:00 PM
-      } else {
-        return '$hour:${minute.toString().padLeft(2, '0')} PM';
-      }
-    } else {
-      return 'Unknown';
-    }
-  }
 
   void _saveAppointment() async {
     if (_formKey.currentState!.validate()) {
+      print('Name: ${_nameController.text}');
+      print('Phone: ${_phoneController.text}');
+      print('Date: ${_dateController.text}');
+      print('Time Choice: $_timeChoice');
+      print('Dent Choice: $_dentChoice');
+      print('Service Choice: $_serviceChoice');
       // Form is valid, create an Appointment object
       final newAppointment = Appointment(
         id: 0,
@@ -247,29 +300,4 @@ class _NewAppointmentPageState extends State<NewAppointmentPage> {
     }
   }
 
-  String _convertTimeChoiceToAMPM(String timeChoice) {
-    int timeChoiceInt = int.tryParse(timeChoice) ?? -1; // Convert to int or default to -1 if parsing fails
-
-    if (timeChoiceInt >= 0 && timeChoiceInt <= 7) {
-      int hour = 8 + (timeChoiceInt ~/ 2); // Calculate hour for AM
-      int minute = (timeChoiceInt % 2) * 30; // Calculate minute based on even or odd
-
-      if (hour == 12) {
-        return '12:00 PM'; // Special case for 12:00 PM
-      } else {
-        return '$hour:${minute.toString().padLeft(2, '0')} AM';
-      }
-    } else if (timeChoiceInt >= 8 && timeChoiceInt <= 16) {
-      int hour = (timeChoiceInt - 8) ~/ 2; // Calculate hour for PM
-      int minute = (timeChoiceInt % 2) * 30; // Calculate minute based on even or odd
-
-      if (hour == 0) {
-        return '12:00 PM'; // Special case for 12:00 PM
-      } else {
-        return '$hour:${minute.toString().padLeft(2, '0')} PM';
-      }
-    } else {
-      return 'Unknown';
-    }
-  }
 }

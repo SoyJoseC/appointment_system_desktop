@@ -70,7 +70,7 @@ class _LoginPageState extends State<LoginPage> {
     final String password = _passwordController.text;
 
     final response = await http.post(
-      Uri.parse("http://192.168.0.4:8000/api-token-auth/"),
+      Uri.parse("http://170.187.159.133/api-token-auth/"),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
       },
@@ -91,7 +91,7 @@ class _LoginPageState extends State<LoginPage> {
       // Handle the authenticatedResponse as needed
       if (authenticatedResponse.statusCode == 200) {
         // Successfully authenticated and received data, navigate to AppointmentApp
-        final appointmentId = 0; // Set your appointmentId here
+        const appointmentId = 0; // Set your appointmentId here
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -126,7 +126,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<http.Response> _makeAuthenticatedRequest(String token) async {
     final authenticatedResponse = await http.get(
-      Uri.parse("http://192.168.0.4:8000/appointments/"),
+      Uri.parse("http://170.187.159.133/appointments/"),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
         'Authorization': 'Token $token', // Include the token in the header
