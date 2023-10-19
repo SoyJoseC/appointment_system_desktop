@@ -277,40 +277,92 @@ class _NewAppointmentPageState extends State<NewAppointmentPage> {
   }
 
 
+  // void _saveAppointment() async {
+  //   if (_formKey.currentState!.validate()) {
+  //     print('Name: ${_nameController.text}');
+  //     print('Phone: ${_phoneController.text}');
+  //     print('Date: ${_dateController.text}');
+  //     print('Time Choice: $_timeChoice');
+  //     print('Dent Choice: $_dentChoice');
+  //     print('Service Choice: $_serviceChoice');
+  //     // Form is valid, create an Appointment object
+  //     final newAppointment = Appointment(
+  //       id: 0,
+  //       name: _nameController.text,
+  //       phone: int.parse(_phoneController.text),
+  //       date: _dateController.text,
+  //       timeChoice: _timeChoice,
+  //       dentChoice: _dentChoice,
+  //       serviceChoice: _serviceChoice,
+  //     );
+  //
+  //     // Send a POST request to save the new appointment
+  //     final savedAppointment = await apiService.createAppointment(widget.token, newAppointment);
+  //
+  //     // Check if the appointment was saved successfully
+  //     if (savedAppointment != null) {
+  //       // Navigate back to the list of appointments
+  //       Navigator.pop(context, savedAppointment);
+  //     } else {
+  //       // Handle error if the appointment couldn't be saved
+  //       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+  //         content: Text('Failed to save appointment'),
+  //       ));
+  //     }
+  //   }
+  // }
+
+
   void _saveAppointment() async {
-    if (_formKey.currentState!.validate()) {
-      print('Name: ${_nameController.text}');
-      print('Phone: ${_phoneController.text}');
-      print('Date: ${_dateController.text}');
-      print('Time Choice: $_timeChoice');
-      print('Dent Choice: $_dentChoice');
-      print('Service Choice: $_serviceChoice');
-      // Form is valid, create an Appointment object
-      final newAppointment = Appointment(
-        id: 0,
-        name: _nameController.text,
-        phone: int.parse(_phoneController.text),
-        date: _dateController.text,
-        timeChoice: _timeChoice,
-        dentChoice: _dentChoice,
-        serviceChoice: _serviceChoice,
-      );
+    if (_formKey.currentState?.validate() ?? true ) {
+      final name = _nameController.text;
+      final phone = _phoneController.text;
+      final date = _dateController.text;
 
-      // Send a POST request to save the new appointment
-      final savedAppointment = await apiService.createAppointment(widget.token, newAppointment);
+      if (name != null && phone != null && date != null) {
+        print('Name: $name');
+        print('Phone: $phone');
+        print('Date: $date');
+        print('Time Choice: $_timeChoice');
+        print('Dent Choice: $_dentChoice');
+        print('Service Choice: $_serviceChoice');
 
-      // Check if the appointment was saved successfully
-      if (savedAppointment != null) {
-        // Navigate back to the list of appointments
-        Navigator.pop(context, savedAppointment);
-      } else {
-        // Handle error if the appointment couldn't be saved
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Failed to save appointment'),
-        ));
+        try {
+          // Form is valid, create an Appointment object
+          final newAppointment = Appointment(
+            id: 0,
+            name: name,
+            phone: int.parse(phone),
+            date: date,
+            timeChoice: _timeChoice,
+            dentChoice: _dentChoice,
+            serviceChoice: _serviceChoice,
+          );
+
+          // Send a POST request to save the new appointment
+          final savedAppointment = await apiService.createAppointment(widget.token, newAppointment);
+
+          // Check if the appointment was saved successfully
+          if (savedAppointment != null) {
+            // Navigate back to the list of appointments
+            Navigator.pop(context, savedAppointment);
+          } else {
+            // Handle error if the appointment couldn't be saved
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text('Failed to save appointment'),
+            ));
+          }
+        } catch (e) {
+          print('Error in _saveAppointment: $e');
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text('An error occurred while saving the appointment.'),
+          ));
+        }
       }
     }
   }
+
+
 
 
   Future<void> _launchUrl() async {

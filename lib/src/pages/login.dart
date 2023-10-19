@@ -45,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => AppointmentApp(
+            builder: (context) => AppointmentList(
               appointmentId: appointmentId,
               token: token,
             ),

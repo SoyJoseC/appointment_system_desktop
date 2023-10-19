@@ -11,7 +11,7 @@ Map<String, WidgetBuilder> getApplicationRoutes(){
       final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;
       final token = args['token'] as String;
       final appointmentId = args['appointmentId'] as int;
-      return AppointmentApp(appointmentId: appointmentId, token: token,);
+      return AppointmentList(appointmentId: appointmentId, token: token,);
     },
     'details': (BuildContext context) {
       final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>;

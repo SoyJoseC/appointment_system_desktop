@@ -6,19 +6,53 @@ import 'package:url_launcher/url_launcher.dart';
 import 'appointment_create.dart';
 import 'login.dart';
 
-class AppointmentApp extends StatelessWidget {
-  final ApiService apiService;
-  final Uri _url = Uri.parse('https://www.gemhs.net');
-  final int appointmentId;
+class AppointmentList extends StatefulWidget {
   final String token;
+  final int appointmentId;
 
-  AppointmentApp({
-    Key? key,
-    required this.appointmentId,
-    required this.token,
-  })  : apiService =
-            ApiService(baseUrl: 'http://170.187.159.133/appointments/'),
-        super(key: key);
+  AppointmentList({super.key, required this.appointmentId, required this.token});
+
+  @override
+  _AppointmentListState createState() => _AppointmentListState();
+}
+
+class _AppointmentListState extends State<AppointmentList> {
+  // final ApiService apiService;
+  // final Uri _url = Uri.parse('https://www.gemhs.net');
+  // final int appointmentId;
+  // final String token;
+  //
+  // AppointmentApp({
+  //   Key? key,
+  //   required this.appointmentId,
+  //   required this.token,
+  // })  : apiService =
+  //           ApiService(baseUrl: 'http://170.187.159.133/appointments/'),
+  //       super(key: key);
+
+  final ApiService apiService = ApiService(baseUrl: 'http://170.187.159.133/appointments/');
+  final Uri _url = Uri.parse('https://www.gemhs.net');
+  List<Appointment> appointments = [];
+  bool isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAppointments();
+  }
+
+  Future<void> _loadAppointments() async {
+    setState(() {
+      isLoading = true;
+    });
+
+    final updatedAppointments = await apiService.getAppointments();
+
+    setState(() {
+      appointments = updatedAppointments;
+      isLoading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -76,136 +110,139 @@ class AppointmentApp extends StatelessWidget {
       ),
       body: Stack(
         children: [
-          Container(
-            margin: EdgeInsets.only(top: 56),
-            child: ListView(
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(10.0)),
-                  ),
-                  child: Column(
-                    children: [
-                      FutureBuilder<List<Appointment>>(
-                        future: apiService.getAppointments(),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) {
-                            return Center(child: CircularProgressIndicator());
-                          } else if (snapshot.hasError) {
-                            return Center(child: Text('Error: ${snapshot.error}'));
-                          } else {
-                            final appointments = snapshot.data ?? [];
+          Padding(
+            padding: const EdgeInsets.only(top: 50),
+            child: RefreshIndicator(
+              onRefresh: _loadAppointments, // Function to execute when refreshing,
+              child: ListView(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(10.0)),
+                    ),
+                    child: Column(
+                      children: [
+                        FutureBuilder<List<Appointment>>(
+                          future: apiService.getAppointments(),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState == ConnectionState.waiting) {
+                              return Center(child: CircularProgressIndicator());
+                            } else if (snapshot.hasError) {
+                              return Center(child: Text('Error: ${snapshot.error}'));
+                            } else {
+                              final appointments = snapshot.data ?? [];
 
-                            // Sort appointments by date
-                            appointments.sort((a, b) => a.date.compareTo(b.date));
+                              // Sort appointments by date
+                              appointments.sort((a, b) => a.date.compareTo(b.date));
 
-                            // Initialize a variable to hold the current date
-                            String? currentDate;
-                            List<Appointment> currentAppointments = [];
+                              // Initialize a variable to hold the current date
+                              String? currentDate;
+                              List<Appointment> currentAppointments = [];
 
-                            final List<Widget> appointmentWidgets = [];
+                              final List<Widget> appointmentWidgets = [];
 
-                            for (final appointment in appointments) {
-                              final appointmentDate = appointment.date;
+                              for (final appointment in appointments) {
+                                final appointmentDate = appointment.date;
 
-                              if (currentDate != appointmentDate) {
-                                // Add an ExpansionTile for a new date
-                                if (currentDate != null) {
-                                  appointmentWidgets.add(
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        ExpansionTile(
-                                          title: Text(formatDate(currentDate)),
-                                          children: currentAppointments.map((appointment) {
+                                if (currentDate != appointmentDate) {
+                                  // Add an ExpansionTile for a new date
+                                  if (currentDate != null) {
+                                    appointmentWidgets.add(
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          ExpansionTile(
+                                            title: Text(formatDate(currentDate)),
+                                            children: currentAppointments.map((appointment) {
 
-                                            return ListTile(
-                                              title: Text('Patient: ${appointment.name}'),
-                                              subtitle: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text('Time: ${timeChoiceNames[appointment.timeChoice]}'),
-                                                  // Display AM or PM
-                                                  Text('Service: ${serviceNames[appointment.serviceChoice]}'),
-                                                ],
-                                              ),
-                                              trailing: Icon(Icons.remove_red_eye),
-                                              onTap: () {
-                                                Navigator.pushNamed(
-                                                  context,
-                                                  'details',
-                                                  arguments: {
-                                                    'token': token,
-                                                    'appointmentId': appointment.id,
-                                                  },
-                                                );
-                                                // Implement logic to view more details here
-                                              },
-                                            );
-                                          }).toList(),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }
-
-                                currentDate = appointmentDate;
-                                currentAppointments = [appointment];
-                              } else {
-                                // Add the appointment to the current list for the same date
-                                currentAppointments.add(appointment);
-                              }
-                            }
-
-                            // Add the last ExpansionTile for the last date group
-                            if (currentDate != null) {
-                              appointmentWidgets.add(
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    ExpansionTile(
-                                      title: Text(formatDate(currentDate)),
-                                      children: currentAppointments.map((appointment) {
-
-                                        return ListTile(
-                                          title: Text(appointment.name),
-                                          subtitle: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text('Time: ${timeChoiceNames[appointment.timeChoice]}'),
-                                              // Display AM or PM
-                                              Text('Service: ${serviceNames[appointment.serviceChoice]}'),
-                                            ],
+                                              return ListTile(
+                                                title: Text('Patient: ${appointment.name}'),
+                                                subtitle: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text('Time: ${timeChoiceNames[appointment.timeChoice]}'),
+                                                    // Display AM or PM
+                                                    Text('Service: ${serviceNames[appointment.serviceChoice]}'),
+                                                  ],
+                                                ),
+                                                trailing: Icon(Icons.remove_red_eye),
+                                                onTap: () {
+                                                  Navigator.pushNamed(
+                                                    context,
+                                                    'details',
+                                                    arguments: {
+                                                      'token': widget.token,
+                                                      'appointmentId': appointment.id,
+                                                    },
+                                                  );
+                                                  // Implement logic to view more details here
+                                                },
+                                              );
+                                            }).toList(),
                                           ),
-                                          trailing: Icon(Icons.remove_red_eye),
-                                          onTap: () {
-                                            Navigator.pushNamed(
-                                              context,
-                                              'details',
-                                              arguments: {
-                                                'token': token,
-                                                'appointmentId': appointment.id,
-                                              },
-                                            );
-                                          },
-                                        );
-                                      }).toList(),
-                                    ),
-                                  ],
-                                ),
+                                        ],
+                                      ),
+                                    );
+                                  }
+
+                                  currentDate = appointmentDate;
+                                  currentAppointments = [appointment];
+                                } else {
+                                  // Add the appointment to the current list for the same date
+                                  currentAppointments.add(appointment);
+                                }
+                              }
+
+                              // Add the last ExpansionTile for the last date group
+                              if (currentDate != null) {
+                                appointmentWidgets.add(
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      ExpansionTile(
+                                        title: Text(formatDate(currentDate)),
+                                        children: currentAppointments.map((appointment) {
+
+                                          return ListTile(
+                                            title: Text(appointment.name),
+                                            subtitle: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text('Time: ${timeChoiceNames[appointment.timeChoice]}'),
+                                                // Display AM or PM
+                                                Text('Service: ${serviceNames[appointment.serviceChoice]}'),
+                                              ],
+                                            ),
+                                            trailing: Icon(Icons.remove_red_eye),
+                                            onTap: () {
+                                              Navigator.pushNamed(
+                                                context,
+                                                'details',
+                                                arguments: {
+                                                  'token': widget.token,
+                                                  'appointmentId': appointment.id,
+                                                },
+                                              );
+                                            },
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
+
+                              return Column(
+                                children: appointmentWidgets,
                               );
                             }
-
-                            return Column(
-                              children: appointmentWidgets,
-                            );
-                          }
-                        },
-                      ),
-                    ],
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           Positioned(
@@ -218,7 +255,7 @@ class AppointmentApp extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => NewAppointmentPage(token: token),
+                      builder: (context) => NewAppointmentPage(token: widget.token),
                     ),
                   );
                 },
@@ -306,6 +343,7 @@ class AppointmentApp extends StatelessWidget {
     }
   }
 
+
   String formatDate(String dateStr) {
     final date = DateTime.parse(dateStr);
     final day = DateFormat('d').format(date);
@@ -326,4 +364,16 @@ class AppointmentApp extends StatelessWidget {
     return '${DateFormat('EEEE').format(date)}, $day$daySuffix $month $year';
   }
 
+  Future<void> _handleRefresh() async {
+    // Fetch the updated appointment data from your API
+    final updatedAppointments = await apiService.getAppointments();
+
+    setState(() {
+      // Update the appointment list with the refreshed data
+      appointments = updatedAppointments;
+    });
+  }
+
 }
+
+

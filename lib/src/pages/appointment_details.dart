@@ -262,7 +262,7 @@ class AppointmentDetailsPage extends StatelessWidget {
 
                   // Navigate to the list of appointments
                   Navigator.of(context).pushReplacement(MaterialPageRoute(
-                    builder: (context) => AppointmentApp(token: token, appointmentId: appointmentId,),
+                    builder: (context) => AppointmentList(token: token, appointmentId: appointmentId,),
                   ));
                 } else {
                   // Handle deletion failure (show an error message or retry)
