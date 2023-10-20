@@ -252,11 +252,12 @@ class _AppointmentListState extends State<AppointmentList> {
               padding: const EdgeInsets.all(16.0),
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.push(
+                  Navigator.pushNamed(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => NewAppointmentPage(token: widget.token),
-                    ),
+                    'create',
+                    arguments: {
+                      'token': widget.token,
+                    },
                   );
                 },
                 child: Text('New Appointment'),

@@ -14,6 +14,8 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController _passwordController = TextEditingController();
   final FocusNode _focusNodePassword = FocusNode();
   bool _obscurePassword = true;
+  late final String token;
+  late final int appointmentId ;
 
   Future<void> _login() async {
     final String username = _usernameController.text;
@@ -42,14 +44,13 @@ class _LoginPageState extends State<LoginPage> {
       if (authenticatedResponse.statusCode == 200) {
         // Successfully authenticated and received data, navigate to AppointmentApp
         const appointmentId = 0; // Set your appointmentId here
-        Navigator.pushReplacement(
+        Navigator.pushNamed(
           context,
-          MaterialPageRoute(
-            builder: (context) => AppointmentList(
-              appointmentId: appointmentId,
-              token: token,
-            ),
-          ),
+          'list',
+          arguments: {
+            'token': token,
+            'appointmentId': appointmentId,
+          },
         );
       } else {
         // Handle other cases as needed
@@ -102,7 +103,7 @@ class _LoginPageState extends State<LoginPage> {
             children: <Widget>[
               const SizedBox(height: 20),
               Text(
-                "Welcome back",
+                "Welcome",
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
               const SizedBox(height: 10),

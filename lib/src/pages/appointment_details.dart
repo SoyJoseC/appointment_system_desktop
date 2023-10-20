@@ -101,14 +101,13 @@ class AppointmentDetailsPage extends StatelessWidget {
                                   }),
                                 ),
                                 onPressed: () {
-                                  Navigator.push(
+                                  Navigator.pushNamed(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (context) => UpdateAppointmentPage(
-                                        token: token,
-                                        appointmentId: appointmentId, // Pass the appointment to update
-                                      ),
-                                    ),
+                                    'update',
+                                    arguments: {
+                                      'token': token,
+                                      'appointmentId': appointment.id,
+                                    },
                                   );
                                 },
                                 child: Row(
@@ -261,9 +260,14 @@ class AppointmentDetailsPage extends StatelessWidget {
                   Navigator.of(context).pop(); // Close the details page
 
                   // Navigate to the list of appointments
-                  Navigator.of(context).pushReplacement(MaterialPageRoute(
-                    builder: (context) => AppointmentList(token: token, appointmentId: appointmentId,),
-                  ));
+                  Navigator.pushNamed(
+                    context,
+                    'list',
+                    arguments: {
+                      'token': token,
+                      'appointmentId': appointmentId,
+                    },
+                  );
                 } else {
                   // Handle deletion failure (show an error message or retry)
                   // You can also show a snackbar with an error message

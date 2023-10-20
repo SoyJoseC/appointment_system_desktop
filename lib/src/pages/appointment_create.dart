@@ -48,9 +48,9 @@ class _NewAppointmentPageState extends State<NewAppointmentPage> {
             onPressed: () async {
               // Clear the authentication token and navigate to the login page
               await clearAuthToken();
-              Navigator.pushReplacement(
+              Navigator.pushNamed(
                 context,
-                MaterialPageRoute(builder: (context) => LoginPage()),
+                'login',
               );
             },
           ),
